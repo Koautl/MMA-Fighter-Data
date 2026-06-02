@@ -9,6 +9,7 @@ This repository contains a comprehensive JSON dataset of over 4,000 Mixed Martia
 
 * **Ranked UFC Fighters:** Data for all ranked UFC fighters (as of **June 2026**) is 100% fully populated with no missing fields.
 * **Niche/Regional Fighters:** Fighters who primarily competed in smaller, regional promotions or had very brief stints in major organizations may have incomplete data or missing fields (e.g., missing reach or stance).
+* **Important:** I am a busy person so I will try to update the data as much as I can, but you would like to make a pull request with updated data that is also fine. Thank you for your understanding. If you use this I would appreciate a mention of this repo, that's all!
 
 ### 🗂️ Data Schema
 
