@@ -1,51 +1,72 @@
-# MMA-Fighter-Data
-A collection of MMA fighters that spans fighters from many orginizations and features new and retired fighters
+# MMA Fighter Data
 
-## 🥋 MMA Fighter Dataset
+A JSON dataset of MMA fighters from UFC Stats and other organizations, including active and retired fighters. The repository is used as a companion data source for [Guess Who MMA](https://guesswhomma.com), but this repository does not establish that the game consumes this file directly.
 
-This repository contains a comprehensive JSON dataset of over 4,000 Mixed Martial Arts (MMA) fighters, sourced primarily from UFC Stats. It is ideal for building MMA-related applications, fantasy sports tools, or running statistical analyses on fighter physical attributes and win/loss records.
+## Current snapshot
 
-### 📊 Data Completeness & Quality
+The checked-in snapshot contains **4,407 records**. Every `profileUrl` currently points to `ufcstats.com`, and there are no duplicate `profileUrl` values or exact duplicate records.
 
-* **Ranked UFC Fighters:** Data for all ranked UFC fighters (as of **June 2026**) is 100% fully populated with no missing fields.
-* **Niche/Regional Fighters:** Fighters who primarily competed in smaller, regional promotions or had very brief stints in major organizations may have incomplete data or missing fields (e.g., missing reach or stance).
-* **Important:** I am a busy person so I will try to update the data as much as I can, but you would like to make a pull request with updated data that is also fine. Thank you for your understanding. If you use this I would appreciate a mention of this repo, that's all!
+The collection is a manually curated public-data snapshot. The repository does not contain a scraper, a reproducible collection script, or a guaranteed refresh schedule. The record-level profile URLs provide provenance for follow-up review, but missing values and historical changes should be expected.
 
-### 🗂️ Data Schema
+Optional fields currently missing from records:
 
-The dataset is structured as an array of JSON objects. Below is the breakdown of the available keys for each fighter:
+| Field | Missing records |
+| --- | ---: |
+| `firstName` | 17 |
+| `nickname` | 1,928 |
+| `stance` | 801 |
+| `dob` | 4,310 |
+| `isPriority` | 4,310 |
 
-| Key | Type | Description |
-| --- | --- | --- |
-| `firstName` | `String` | The fighter's first name. |
-| `lastName` | `String` | The fighter's last name. |
-| `nickname` | `String` | The fighter's official ring nickname. |
-| `height` | `String` | Height formatted in feet and inches (e.g., `"5' 6\""`). |
-| `weight` | `String` | Weight formatted in pounds (e.g., `"135 lbs."`). |
-| `reach` | `String` | Reach measurement formatted in inches (e.g., `"68.0\""`). |
-| `stance` | `String` | The fighter's fighting stance (e.g., `"Orthodox"`, `"Southpaw"`, `"Switch"`). |
-| `record` | `String` | Professional MMA record formatted as Wins-Losses-Draws (e.g., `"21-5-0"`). |
-| `profileUrl` | `String` | URL linking back to the fighter's official UFC Stats profile. |
-| `dob` | `String` | Date of birth (e.g., `"Jan 10, 1991"`). |
-| `isPriority` | `Boolean` | *Custom App Field:* A boolean used to flag specific fighters for priority UI rendering or fetching in custom applications. |
+The validator treats these fields as optional. `lastName`, `height`, `weight`, `reach`, `record`, and `profileUrl` are required for every record in the current schema.
 
-### 🔍 Example Record
+Some source values use `--` to represent an unknown value rather than a missing JSON field. The current snapshot contains this marker in `height` for 268 records, `reach` for 1,884 records, and `dob` for 3 records. The validator reports these markers without silently converting them.
 
-```json
-[
-  {
-    "firstName": "Merab",
-    "lastName": "Dvalishvili",
-    "nickname": "The Machine",
-    "height": "5' 6\"",
-    "weight": "135 lbs.",
-    "reach": "68.0\"",
-    "stance": "Orthodox",
-    "record": "21-5-0",
-    "profileUrl": "http://ufcstats.com/fighter-details/c03520b5c88ed6b4",
-    "dob": "Jan 10, 1991",
-    "isPriority": true
-  }
-]
+## Schema
 
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `firstName` | string | No | Fighter first name |
+| `lastName` | string | Yes | Fighter last name |
+| `nickname` | string | No | Ring nickname |
+| `height` | string | Yes | Height as recorded by the source |
+| `weight` | string | Yes | Weight as recorded by the source |
+| `reach` | string | Yes | Reach as recorded by the source |
+| `stance` | string | No | Fighting stance |
+| `record` | string | Yes | Wins-losses-draws record |
+| `profileUrl` | string | Yes | Source profile URL |
+| `dob` | string | No | Date of birth as recorded by the source |
+| `isPriority` | boolean | No | Application-specific priority flag |
+
+## Examples
+
+Run the Python example:
+
+```bash
+python3 examples/read_fighters.py
 ```
+
+Run the JavaScript example:
+
+```bash
+node examples/read-fighters.js
+```
+
+Both examples read the checked-in JSON locally and print the record count and one representative record. They do not access the network or scrape fresh data.
+
+## Validation
+
+The validator checks JSON parsing, top-level structure, required fields, field types, non-empty required values, valid HTTP(S) profile URLs, duplicate profile URLs, and exact duplicate records. Missing optional fields and source `--` markers are reported as warnings rather than treated as invalid records.
+
+```bash
+python3 tools/validate_dataset.py
+python3 -m unittest discover -s tests -v
+```
+
+The test suite uses local valid and invalid fixtures. It does not modify `fighters.json`.
+
+## Sources, usage, and contributions
+
+The dataset documentation identifies UFC Stats as the primary source. Before redistributing or using the data, review the terms and policies that apply to UFC Stats and any other source material. This repository does not currently include a license file, so no license is claimed here.
+
+To propose a correction, open a pull request with the record-level change, the source URL or supporting evidence, and the validator output. There is no guaranteed update schedule. Do not include credentials, private data, or newly scraped bulk data without documenting its source and applicable usage terms.

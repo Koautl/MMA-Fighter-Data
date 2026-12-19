@@ -1,0 +1,19 @@
+[
+  {
+    "firstName": "Example",
+    "lastName": "Fighter",
+    "height": "6' 0\"",
+    "weight": "185 lbs.",
+    "reach": "74.0\"",
+    "record": "10-2-0",
+    "profileUrl": "https://ufcstats.com/fighter-details/example-invalid"
+  },
+  {
+    "lastName": "Broken",
+    "height": 72,
+    "weight": "170 lbs.",
+    "reach": "70.0\"",
+    "profileUrl": "https://ufcstats.com/fighter-details/example-invalid",
+    "isPriority": "yes"
+  }
+]
