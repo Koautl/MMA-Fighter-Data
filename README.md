@@ -1,72 +1,90 @@
 # MMA Fighter Data
 
-A JSON dataset of MMA fighters from UFC Stats and other organizations, including active and retired fighters. The repository is used as a companion data source for [Guess Who MMA](https://guesswhomma.com), but this repository does not establish that the game consumes this file directly.
+[![Dataset validation](https://github.com/Koautl/MMA-Fighter-Data/actions/workflows/ci.yml/badge.svg)](https://github.com/Koautl/MMA-Fighter-Data/actions/workflows/ci.yml)
 
-## Current snapshot
+A JSON dataset of 4,407 active and retired MMA fighters, scraped from [UFC Stats](http://ufcstats.com). It includes a Python validator that runs on every push and pull request.
 
-The checked-in snapshot contains **4,407 records**. Every `profileUrl` currently points to `ufcstats.com`, and there are no duplicate `profileUrl` values or exact duplicate records.
+I built it for [GuessMMA](https://guesswhomma.com), a daily fighter guessing game. The game uses these records with gender and country added.
 
-The collection is a manually curated public-data snapshot. The repository does not contain a scraper, a reproducible collection script, or a guaranteed refresh schedule. The record-level profile URLs provide provenance for follow-up review, but missing values and historical changes should be expected.
+## Example record
 
-Optional fields currently missing from records:
-
-| Field | Missing records |
-| --- | ---: |
-| `firstName` | 17 |
-| `nickname` | 1,928 |
-| `stance` | 801 |
-| `dob` | 4,310 |
-| `isPriority` | 4,310 |
-
-The validator treats these fields as optional. `lastName`, `height`, `weight`, `reach`, `record`, and `profileUrl` are required for every record in the current schema.
-
-Some source values use `--` to represent an unknown value rather than a missing JSON field. The current snapshot contains this marker in `height` for 268 records, `reach` for 1,884 records, and `dob` for 3 records. The validator reports these markers without silently converting them.
-
-## Schema
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `firstName` | string | No | Fighter first name |
-| `lastName` | string | Yes | Fighter last name |
-| `nickname` | string | No | Ring nickname |
-| `height` | string | Yes | Height as recorded by the source |
-| `weight` | string | Yes | Weight as recorded by the source |
-| `reach` | string | Yes | Reach as recorded by the source |
-| `stance` | string | No | Fighting stance |
-| `record` | string | Yes | Wins-losses-draws record |
-| `profileUrl` | string | Yes | Source profile URL |
-| `dob` | string | No | Date of birth as recorded by the source |
-| `isPriority` | boolean | No | Application-specific priority flag |
-
-## Examples
-
-Run the Python example:
-
-```bash
-python3 examples/read_fighters.py
+```json
+{
+  "firstName": "Max",
+  "lastName": "Holloway",
+  "nickname": "Blessed",
+  "height": "5' 11\"",
+  "weight": "155 lbs.",
+  "reach": "69.0\"",
+  "stance": "Orthodox",
+  "record": "27-9-0",
+  "profileUrl": "http://ufcstats.com/fighter-details/150ff4cc642270b9",
+  "dob": "Dec 04, 1991",
+  "isPriority": true
+}
 ```
 
-Run the JavaScript example:
+## Use the data
 
-```bash
-node examples/read-fighters.js
+Download [`fighters.json`](fighters.json), or clone the repo and load it directly:
+
+```python
+import json
+
+with open("fighters.json", encoding="utf-8") as file:
+    fighters = json.load(file)
+
+southpaws = [f for f in fighters if f.get("stance") == "Southpaw"]
+print(len(southpaws))
 ```
 
-Both examples read the checked-in JSON locally and print the record count and one representative record. They do not access the network or scrape fresh data.
+There are also runnable [Python](examples/read_fighters.py) and [JavaScript](examples/read-fighters.js) examples.
+
+## Fields
+
+Every value is a string except `isPriority`. UFC Stats uses `--` for unknown values, and the dataset keeps that marker.
+
+| Field | Required | Description | Records without a value |
+| --- | --- | --- | ---: |
+| `firstName` | No | First name | 17 |
+| `lastName` | Yes | Last name | 0 |
+| `nickname` | No | Ring name | 1,928 |
+| `height` | Yes | Feet and inches | 268 |
+| `weight` | Yes | Listed weight in pounds | 0 |
+| `reach` | Yes | Inches | 1,884 |
+| `stance` | No | Fighting stance | 801 |
+| `record` | Yes | Wins-losses-draws | 0 |
+| `profileUrl` | Yes | Source page on UFC Stats | 0 |
+| `dob` | No | Date of birth | 4,313 |
+| `isPriority` | No | Whether GuessMMA can pick the fighter as a daily answer | 4,310 |
+
+Names are not unique, so use `profileUrl` to identify a fighter.
+
+## How it was collected
+
+The [scraper](https://github.com/Koautl/guessmma/blob/main/scripts/scrape.js) lives in the GuessMMA repo and uses Node.js, Axios and Cheerio. It:
+
+1. Reads the UFC Stats fighter list for each letter, pausing between requests.
+2. Opens individual profiles for a small set of fighters to get their date of birth. This is why most records don't have one.
+3. Removes entries without a last name or weight.
 
 ## Validation
-
-The validator checks JSON parsing, top-level structure, required fields, field types, non-empty required values, valid HTTP(S) profile URLs, duplicate profile URLs, and exact duplicate records. Missing optional fields and source `--` markers are reported as warnings rather than treated as invalid records.
 
 ```bash
 python3 tools/validate_dataset.py
 python3 -m unittest discover -s tests -v
 ```
 
-The test suite uses local valid and invalid fixtures. It does not modify `fighters.json`.
+The [validator](tools/validate_dataset.py) uses only the Python standard library. It fails on missing required fields, wrong types, unknown fields, invalid profile URLs and duplicate records. Missing optional values and `--` markers are reported but allowed.
 
-## Sources, usage, and contributions
+## Limitations
 
-The dataset documentation identifies UFC Stats as the primary source. Before redistributing or using the data, review the terms and policies that apply to UFC Stats and any other source material. This repository does not currently include a license file, so no license is claimed here.
+- This is a snapshot. Records, weights and stances don't update after new fights.
+- Height, weight and reach are text, so they need parsing before any calculations.
+- Fighters who aren't listed on UFC Stats aren't included.
 
-To propose a correction, open a pull request with the record-level change, the source URL or supporting evidence, and the validator output. There is no guaranteed update schedule. Do not include credentials, private data, or newly scraped bulk data without documenting its source and applicable usage terms.
+## Corrections and usage
+
+To suggest a correction, open a pull request with a link to a source.
+
+The data comes from UFC Stats, so check its terms before redistributing it. This repo has no license. It is a fan-made project and is not affiliated with the UFC.
